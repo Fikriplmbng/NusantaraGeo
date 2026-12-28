@@ -22,7 +22,6 @@
     - `Tab` — menukar tampilan Street View ↔ Peta Tebakan (full map)
     - `Space` — mengirim tebakan (*submit guess*)
     - `Escape` — membuka/menutup panel kiri (daftar pemain, skor sementara, dan menu keluar room)
-    - `Alt + C` — membuka popup tersembunyi pengaturan filter anti-inversi warna Street View
   - **Auto-Submit Saat Waktu Habis**: Pin/tebakan terakhir pemain otomatis dinilai ketika timer habis.
   - **Hasil Ronde & Skor Akhir Full-Screen**: Menampilkan peta perbandingan semua ronde dengan warna pin berbeda tiap pemain, rincian skor per ronde (`R1..Rn`), indikator ronde terjawab (`X/Y`), rata-rata waktu tebak, serta tombol **Main Lagi** untuk Host.
 - **Cakupan Lokasi Nusantara**: Dataset bawaan berisi **122 titik lokasi** dari seluruh **38 provinsi Indonesia** (Sabang sampai Merauke) dan dilengkapi skrip non-destruktif `npm run db:expand` untuk memperluas hingga 1.000 titik.
@@ -32,9 +31,9 @@
 ## Teknologi
 
 - **Frontend**: Next.js (App Router), React, TypeScript, Tailwind CSS, Lucide React
-- **Real-Time Server**: Custom Node.js HTTP Server (`server.ts`) + Socket.IO
+- **Real-Time Server**: Custom Node.js HTTP Server + Socket.IO
 - **Database & ORM**: PostgreSQL + Prisma
-- **Peta & Street View**: Google Maps JavaScript API (`@googlemaps/js-api-loader`) & Leaflet.js (Google Road Tiles)
+- **Peta & Street View**: Google Maps JavaScript API & Leaflet.js (Google Road Tiles)
 - **Sumber Media Eksternal**: Wikipedia Indonesia REST & PageImages API, Wikimedia Commons API, YouTube oEmbed & IFrame API
 
 ---
