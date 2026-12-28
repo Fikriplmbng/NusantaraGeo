@@ -104,6 +104,18 @@ export function isCultureQuestion(
   );
 }
 
+export type AnswerMatchType = "CITY" | "PROVINCE" | "EXACT" | "WRONG";
+
+export type PinpointSubmitMode = "LOCK" | "ALLOW_CHANGE";
+
+export interface AutocompleteItem {
+  label: string;
+  value: string;
+  type: "CITY" | "PROVINCE";
+  province: string;
+  city?: string;
+}
+
 export interface PlayerRoundRecord {
   round: number;
   score: number;
@@ -111,6 +123,8 @@ export interface PlayerRoundRecord {
   distanceKm?: number | null;
   guessLat?: number | null;
   guessLng?: number | null;
+  guessAnswer?: string | null;
+  answerMatchType?: AnswerMatchType | null;
   answered: boolean;
 }
 
@@ -124,6 +138,10 @@ export interface Player {
   guessLng?: number | null;
   distanceKm?: number | null;
   guessTimeSec?: number | null;
+  guessAnswer?: string | null;
+  answerMatchType?: AnswerMatchType | null;
+  wrongGuesses?: string[];
+  maxLives?: number;
   roundHistory?: PlayerRoundRecord[];
   isLocal?: boolean;
 }
@@ -139,6 +157,7 @@ export interface RoomSettings {
   cameraControl: CameraControl;
   roundTimeSec: number;
   totalRounds: number;
+  pinpointSubmitMode?: PinpointSubmitMode;
   scoreMode?: string;
   includeProvinceBonus?: boolean;
   hideCompass?: boolean;
@@ -153,6 +172,7 @@ export interface RoomState {
   players: Player[];
   currentRound: number;
   timeLeft: number;
+  roundEndsAt?: number | null;
   questions: GameQuestion[];
 }
 

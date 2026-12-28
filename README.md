@@ -1,8 +1,8 @@
-# NusantaraGeo `v1.0`
+# NusantaraGeo `v1.1`
 
-**NusantaraGeo** adalah game edukasi geografi dan budaya Indonesia berbasis web (*multiplayer* & *singleplayer* real-time) bertema **Archipelago Atlas** (navy samudra `#0A1628`, emas kompas `#E8B84B`, zamrud tropis `#1FA87A`, terracotta `#D95F3B`, tipografi `Plus Jakarta Sans`). Pemain dapat membuat atau bergabung ke room multiplayer, menjelajahi lokasi Street View 360° di seluruh **38 provinsi Indonesia**, menebak kota/provinsi, lagu daerah, dan warisan budaya, lalu membandingkan skor dan fakta edukasi.
+**NusantaraGeo** adalah game edukasi geografi dan budaya Indonesia berbasis web (*multiplayer* & *singleplayer* real-time) bertema **Archipelago Atlas** (navy samudra `#0A1628`, emas kompas `#E8B84B`, zamrud tropis `#1FA87A`, terracotta `#D95F3B`, tipografi `Space Grotesk` + `Plus Jakarta Sans` + `JetBrains Mono`). Pemain dapat membuat atau bergabung ke room multiplayer, menjelajahi lokasi Street View 360° di seluruh **38 provinsi Indonesia**, menebak kota/provinsi, lagu daerah, dan warisan budaya, lalu membandingkan skor dan fakta edukasi.
 
-> **Rilis `v1.0`:** Mode **Pinpointing 360°** (multiplayer real-time, swap `Tab` Street View ↔ full map, panel `Escape`, auto-submit saat waktu habis, hasil ronde & skor akhir full-screen dengan peta seluruh ronde serta tombol `Main Lagi`) telah diuji end-to-end di browser dan berjalan sesuai perencanaan.
+> **Rilis `v1.1`:** Dua mode game utama — **Pinpointing 360°** (kompas interaktif, pengaturan `LOCK`/`ALLOW_CHANGE`, tombol Google Maps) dan **Kota & Provinsi** (API autocomplete, skor bertingkat kota/provinsi, sistem 3 nyawa/streak, timer otoritatif `roundEndsAt`) — telah diuji end-to-end (solo & multiplayer) di browser.
 
 ---
 
@@ -126,7 +126,8 @@ Buka `http://localhost:3000` di browser.
 ## Status Pengembangan & Catatan Dokumentasi (`Context7`)
 
 - Referensi dokumentasi pustaka utama (**Next.js App Router**, **Socket.IO**, **Prisma**, **Leaflet**, dan **Google Maps JavaScript API**) dapat ditelusuri ulang menggunakan **Context7** saat melanjutkan pengembangan fitur berikutnya.
-- `src/app/api/autocomplete/route.ts`, `src/components/game-modes/CityCountryInput.tsx`, dan `src/store/useGameStore.ts` masih berupa placeholder untuk pengembangan lanjutan (`v1.1+`).
+- `src/store/useGameStore.ts` masih berupa placeholder untuk pengembangan lanjutan (`v1.2+`).
+- Mode `ANTHEM` dan `CULTURE` saat ini masih memakai data hasil sinkronisasi startup in-memory; integrasi penuh ke PostgreSQL berdasarkan `mapId` dijadwalkan di `v1.2`.
 - Kartu *Daily Challenge* dan streak di beranda masih berupa elemen UI tanpa penyimpanan progres akun.
 - Data room aktif saat ini dikelola di memori server (`Map`), belum dipersistensi penuh ke tabel `Room` Prisma.
 

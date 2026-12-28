@@ -6,6 +6,7 @@ import { Server } from "socket.io";
 import { prisma } from "./src/lib/prisma";
 import { INDONESIA_LOCATIONS } from "./src/data/indonesia-locations";
 import {
+  calculateCityProvinceScore,
   calculateHaversineDistance,
   calculatePinpointScore,
   calculateTextAnswerScore,
@@ -754,41 +755,10 @@ app.prepare().then(async () => {
     player: Player,
     payload: GuessPayload,
     elapsedOverride?: number
-  ): boolean => {
+  ): { accepted: boolean; roundCompleteForPlayer: boolean; wasCorrect?: boolean } => {
     const currentQ = room.questions[room.currentRound - 1];
-    if (!currentQ) return false;
-
-    let earnedScore = 0;
-
-    if (room.settings.gameMode === "PINPOINTING") {
-      const lat = payload?.lat;
-      const lng = payload?.lng;
-      if (!isLocationQuestion(currentQ) || !isValidCoordinate(lat, lng)) {
-        return false;
-      }
-
-      const dist = calculateHaversineDistance(
-        currentQ.lat,
-        currentQ.lng,
-        lat,
-        lng as number
-      );
-      earnedScore = calculatePinpointScore(dist, 2500);
-      player.guessLat = lat;
-      player.guessLng = lng as number;
-      player.distanceKm = dist;
-    } else {
-      const answer =
-        typeof payload?.answer === "string" ? payload.answer.trim() : "";
-      if (!answer) return false;
-      const validAnswers = getAcceptedAnswers(currentQ);
-      const res = calculateTextAnswerScore(
-        answer,
-        validAnswers,
-        room.timeLeft,
-        room.settings.roundTimeSec
-      );
-      earnedScore = res.score;
+    if (!currentQ) {
+      return { accepted: false, roundCompleteForPlayer: false };
     }
 
     const elapsedSec =
@@ -798,23 +768,172 @@ app.prepare().then(async () => {
         ? Math.max(0, Math.round((Date.now() - room.roundStartedAt) / 1000))
         : null;
 
-    player.lastRoundScore = earnedScore;
-    player.score += earnedScore;
+    if (room.settings.gameMode === "PINPOINTING") {
+      const lat = payload?.lat;
+      const lng = payload?.lng;
+      if (!isLocationQuestion(currentQ) || !isValidCoordinate(lat, lng)) {
+        return { accepted: false, roundCompleteForPlayer: false };
+      }
+
+      const allowChange = room.settings.pinpointSubmitMode === "ALLOW_CHANGE";
+      if (player.hasGuessed && !allowChange) {
+        return { accepted: false, roundCompleteForPlayer: false };
+      }
+
+      const dist = calculateHaversineDistance(
+        currentQ.lat,
+        currentQ.lng,
+        lat,
+        lng as number
+      );
+      const earnedScore = calculatePinpointScore(dist, 2500);
+
+      // Bila pemain mengganti jawaban (ALLOW_CHANGE), kurangi skor submit sebelumnya dulu
+      if (player.hasGuessed && allowChange) {
+        player.score = Math.max(0, player.score - (player.lastRoundScore || 0));
+      }
+
+      player.guessLat = lat;
+      player.guessLng = lng as number;
+      player.distanceKm = dist;
+      player.guessAnswer = null;
+      player.answerMatchType = null;
+      player.lastRoundScore = earnedScore;
+      player.score += earnedScore;
+      player.guessTimeSec = elapsedSec;
+      player.hasGuessed = true;
+
+      recordPlayerRoundHistory(player, {
+        round: room.currentRound,
+        score: earnedScore,
+        guessTimeSec: elapsedSec,
+        distanceKm: dist,
+        guessLat: lat,
+        guessLng: lng as number,
+        guessAnswer: null,
+        answerMatchType: null,
+        answered: true,
+      });
+
+      room.draftGuesses?.delete(player.id);
+      return { accepted: true, roundCompleteForPlayer: true, wasCorrect: true };
+    }
+
+    if (
+      room.settings.gameMode === "CITY_COUNTRY" &&
+      isLocationQuestion(currentQ)
+    ) {
+      const answer =
+        typeof payload?.answer === "string" ? payload.answer.trim() : "";
+      if (!answer) return { accepted: false, roundCompleteForPlayer: false };
+
+      const maxLives = player.maxLives || 3;
+      const wrongList = Array.isArray(player.wrongGuesses)
+        ? [...player.wrongGuesses]
+        : [];
+
+      const res = calculateCityProvinceScore(
+        answer,
+        currentQ.city,
+        currentQ.province,
+        currentQ.acceptedCities || [],
+        room.timeLeft,
+        room.settings.roundTimeSec
+      );
+
+      if (res.matchType === "WRONG") {
+        const lowerAns = answer.toLowerCase();
+        const alreadyTried = wrongList.some((w) => w.toLowerCase() === lowerAns);
+        if (!alreadyTried) {
+          wrongList.push(answer);
+        }
+        player.wrongGuesses = wrongList;
+        player.guessAnswer = answer;
+        player.answerMatchType = "WRONG";
+        player.lastRoundScore = 0;
+        room.draftGuesses?.delete(player.id);
+
+        if (wrongList.length >= maxLives) {
+          player.hasGuessed = true;
+          player.guessTimeSec = elapsedSec;
+          recordPlayerRoundHistory(player, {
+            round: room.currentRound,
+            score: 0,
+            guessTimeSec: elapsedSec,
+            distanceKm: null,
+            guessLat: null,
+            guessLng: null,
+            guessAnswer: answer,
+            answerMatchType: "WRONG",
+            answered: true,
+          });
+          return { accepted: true, roundCompleteForPlayer: true, wasCorrect: false };
+        }
+
+        // Masih ada nyawa — pemain boleh langsung menebak lagi
+        return { accepted: true, roundCompleteForPlayer: false, wasCorrect: false };
+      }
+
+      // Jawaban Kota atau Provinsi benar!
+      player.guessAnswer = answer;
+      player.answerMatchType = res.matchType;
+      player.lastRoundScore = res.score;
+      player.score += res.score;
+      player.guessTimeSec = elapsedSec;
+      player.hasGuessed = true;
+
+      recordPlayerRoundHistory(player, {
+        round: room.currentRound,
+        score: res.score,
+        guessTimeSec: elapsedSec,
+        distanceKm: null,
+        guessLat: null,
+        guessLng: null,
+        guessAnswer: answer,
+        answerMatchType: res.matchType,
+        answered: true,
+      });
+
+      room.draftGuesses?.delete(player.id);
+      return { accepted: true, roundCompleteForPlayer: true, wasCorrect: true };
+    }
+
+    // Mode ANTHEM / CULTURE
+    const answer =
+      typeof payload?.answer === "string" ? payload.answer.trim() : "";
+    if (!answer) return { accepted: false, roundCompleteForPlayer: false };
+    const validAnswers = getAcceptedAnswers(currentQ);
+    const res = calculateTextAnswerScore(
+      answer,
+      validAnswers,
+      room.timeLeft,
+      room.settings.roundTimeSec
+    );
+    player.guessAnswer = answer;
+    player.answerMatchType = res.isCorrect ? "EXACT" : "WRONG";
+    player.lastRoundScore = res.score;
+    player.score += res.score;
     player.guessTimeSec = elapsedSec;
     player.hasGuessed = true;
 
     recordPlayerRoundHistory(player, {
       round: room.currentRound,
-      score: earnedScore,
+      score: res.score,
       guessTimeSec: elapsedSec,
-      distanceKm: player.distanceKm ?? null,
-      guessLat: player.guessLat ?? null,
-      guessLng: player.guessLng ?? null,
+      distanceKm: null,
+      guessLat: null,
+      guessLng: null,
+      guessAnswer: answer,
+      answerMatchType: player.answerMatchType,
       answered: true,
     });
 
     room.draftGuesses?.delete(player.id);
-    return true;
+    return {
+      accepted: true,
+      roundCompleteForPlayer: true,
+      wasCorrect: res.isCorrect,
+    };
   };
 
   const finalizeRoundOnTimeout = (room: ServerRoomState) => {
@@ -828,16 +947,25 @@ app.prepare().then(async () => {
       if (player.isLocal || player.hasGuessed) continue;
 
       const draft = room.draftGuesses?.get(player.id);
-      const autoSubmitted = draft
+      const result = draft
         ? applyGuessToPlayer(room, player, draft, timeoutElapsed)
-        : false;
+        : { accepted: false, roundCompleteForPlayer: false };
 
-      if (!autoSubmitted) {
+      if (!result.roundCompleteForPlayer) {
+        const hadWrongAttempt =
+          Array.isArray(player.wrongGuesses) && player.wrongGuesses.length > 0;
+        const lastWrong = hadWrongAttempt
+          ? player.wrongGuesses![player.wrongGuesses!.length - 1]
+          : null;
+
         player.lastRoundScore = 0;
         player.guessLat = null;
         player.guessLng = null;
         player.distanceKm = null;
         player.guessTimeSec = null;
+        player.guessAnswer = lastWrong;
+        player.answerMatchType = hadWrongAttempt ? "WRONG" : null;
+        player.hasGuessed = true;
         recordPlayerRoundHistory(player, {
           round: room.currentRound,
           score: 0,
@@ -845,7 +973,9 @@ app.prepare().then(async () => {
           distanceKm: null,
           guessLat: null,
           guessLng: null,
-          answered: false,
+          guessAnswer: lastWrong,
+          answerMatchType: hadWrongAttempt ? "WRONG" : null,
+          answered: hadWrongAttempt,
         });
       }
     }
@@ -866,11 +996,14 @@ app.prepare().then(async () => {
 
     if (room.settings.roundTimeSec === 0) {
       room.timeLeft = 0;
+      room.roundEndsAt = null;
       broadcastRoom(roomCode);
       return;
     }
 
-    room.timeLeft = room.settings.roundTimeSec;
+    const totalSec = room.settings.roundTimeSec;
+    room.roundEndsAt = Date.now() + totalSec * 1000;
+    room.timeLeft = totalSec;
     const gen = room.timerGeneration || 0;
     const activeRound = room.currentRound;
     broadcastRoom(roomCode);
@@ -879,19 +1012,25 @@ app.prepare().then(async () => {
       if (
         room.timerGeneration !== gen ||
         room.status !== "IN_PROGRESS" ||
-        room.currentRound !== activeRound
+        room.currentRound !== activeRound ||
+        !room.roundEndsAt
       ) {
         return;
       }
 
-      room.timeLeft = Math.max(0, room.timeLeft - 1);
+      const remaining = Math.max(
+        0,
+        Math.ceil((room.roundEndsAt - Date.now()) / 1000)
+      );
+      room.timeLeft = remaining;
       io.to(roomCode).emit("timer_tick", {
         round: activeRound,
-        timeLeft: room.timeLeft,
+        timeLeft: remaining,
       });
 
-      if (room.timeLeft <= 0) {
+      if (remaining <= 0) {
         clearRoomTimer(room);
+        room.roundEndsAt = null;
         finalizeRoundOnTimeout(room);
         room.status = "ROUND_SUMMARY";
         broadcastRoom(roomCode);
@@ -961,6 +1100,7 @@ app.prepare().then(async () => {
               cameraControl: "NORMAL",
               roundTimeSec: 60,
               totalRounds: 5,
+              pinpointSubmitMode: "LOCK",
             },
             players: [],
             currentRound: 1,
@@ -1076,6 +1216,12 @@ app.prepare().then(async () => {
         if (typeof newSettings.noDuplicateDrops === "boolean") {
           nextSettings.noDuplicateDrops = newSettings.noDuplicateDrops;
         }
+        if (
+          newSettings.pinpointSubmitMode === "LOCK" ||
+          newSettings.pinpointSubmitMode === "ALLOW_CHANGE"
+        ) {
+          nextSettings.pinpointSubmitMode = newSettings.pinpointSubmitMode;
+        }
 
         room.settings = nextSettings;
         broadcastRoom(roomCode);
@@ -1175,6 +1321,10 @@ app.prepare().then(async () => {
         p.guessLng = null;
         p.distanceKm = null;
         p.guessTimeSec = null;
+        p.guessAnswer = null;
+        p.answerMatchType = null;
+        p.wrongGuesses = [];
+        p.maxLives = 3;
         p.roundHistory = [];
       });
 
@@ -1187,7 +1337,12 @@ app.prepare().then(async () => {
       if (!room || room.status !== "IN_PROGRESS") return;
 
       const player = room.players.find((p) => p.id === socket.id);
-      if (!player || player.hasGuessed) return;
+      if (!player) return;
+
+      const allowPinChange =
+        room.settings.gameMode === "PINPOINTING" &&
+        room.settings.pinpointSubmitMode === "ALLOW_CHANGE";
+      if (player.hasGuessed && !allowPinChange) return;
 
       if (!room.draftGuesses) room.draftGuesses = new Map();
 
@@ -1213,13 +1368,18 @@ app.prepare().then(async () => {
       if (!room || room.status !== "IN_PROGRESS") return;
 
       const player = room.players.find((p) => p.id === socket.id);
-      if (!player || player.hasGuessed) return;
+      if (!player) return;
+
+      const allowPinChange =
+        room.settings.gameMode === "PINPOINTING" &&
+        room.settings.pinpointSubmitMode === "ALLOW_CHANGE";
+      if (player.hasGuessed && !allowPinChange) return;
 
       const currentQ = room.questions[room.currentRound - 1];
       if (!currentQ) return;
 
-      const ok = applyGuessToPlayer(room, player, payload);
-      if (!ok) {
+      const result = applyGuessToPlayer(room, player, payload);
+      if (!result.accepted) {
         if (room.settings.gameMode === "PINPOINTING") {
           socket.emit("room_error", {
             message: "Koordinat tebakan tidak valid.",
@@ -1229,6 +1389,40 @@ app.prepare().then(async () => {
       }
 
       const onlinePlayers = room.players.filter((p) => !p.isLocal);
+
+      // Mode PINPOINTING:
+      // - LOCK (Default): pindah ke hasil segera jika SELURUH pemain online sudah submit; jika belum, pemain tetap jelajah
+      // - ALLOW_CHANGE: selalu tunggu hingga waktu habis agar pemain tetap bebas mengganti pin
+      if (room.settings.gameMode === "PINPOINTING") {
+        if (room.settings.pinpointSubmitMode !== "ALLOW_CHANGE") {
+          const allSubmitted =
+            onlinePlayers.length > 0 && onlinePlayers.every((p) => p.hasGuessed);
+          if (allSubmitted) {
+            clearRoomTimer(room);
+            room.roundEndsAt = null;
+            room.draftGuesses?.clear();
+            room.status = "ROUND_SUMMARY";
+          }
+        }
+        broadcastRoom(roomCode);
+        return;
+      }
+
+      // Mode CITY_COUNTRY: langsung ke hasil jika SEMUA pemain online sudah selesai (benar maupun habis 3 nyawa)
+      if (room.settings.gameMode === "CITY_COUNTRY") {
+        const allFinished =
+          onlinePlayers.length > 0 && onlinePlayers.every((p) => p.hasGuessed);
+        if (allFinished) {
+          clearRoomTimer(room);
+          room.roundEndsAt = null;
+          room.draftGuesses?.clear();
+          room.status = "ROUND_SUMMARY";
+        }
+        broadcastRoom(roomCode);
+        return;
+      }
+
+      // Mode ANTHEM & CULTURE: pindah ke hasil saat seluruh pemain online sudah menjawab
       const allGuessed =
         onlinePlayers.length > 0 && onlinePlayers.every((p) => p.hasGuessed);
       if (allGuessed) {
@@ -1261,6 +1455,10 @@ app.prepare().then(async () => {
           p.guessLng = null;
           p.distanceKm = null;
           p.guessTimeSec = null;
+          p.guessAnswer = null;
+          p.answerMatchType = null;
+          p.wrongGuesses = [];
+          p.maxLives = 3;
         });
         startRoundTimer(roomCode);
       }

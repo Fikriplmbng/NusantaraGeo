@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Loader } from "@googlemaps/js-api-loader";
 import { Palette, Keyboard, X, Loader2, MapPinOff } from "lucide-react";
 
@@ -12,6 +13,7 @@ interface StreetViewProps {
   zoom?: number;
   cameraMode: "NORMAL" | "NO_MOVE" | "NMPZ";
   isCompact?: boolean;
+  hideCompass?: boolean;
 }
 
 let googleMapsPromise: Promise<any> | null = null;
@@ -35,6 +37,13 @@ type ColorFixMode = "ANTI_INVERT" | "BLEND_FIX" | "RAW";
 const SEARCH_RADII = [500, 2000, 10000, 50000];
 
 const normalizeHeading = (deg: number) => ((deg % 360) + 360) % 360;
+
+const CARDINAL_ID = ["U", "TL", "T", "TG", "S", "BD", "B", "BL"];
+
+const getCardinalLabel = (deg: number) => {
+  const normalized = normalizeHeading(deg);
+  return CARDINAL_ID[Math.round(normalized / 45) % 8];
+};
 
 const getAngleDiff = (a: number, b: number) => {
   const diff = Math.abs(normalizeHeading(a) - normalizeHeading(b));
@@ -91,9 +100,11 @@ export default function StreetViewCanvas({
   zoom = 1,
   cameraMode,
   isCompact = false,
+  hideCompass = false,
 }: StreetViewProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const panoramaRef = useRef<any>(null);
+  const povListenerRef = useRef<any>(null);
   const googleRef = useRef<any>(null);
   const requestIdRef = useRef(0);
   const initialViewRef = useRef<{
@@ -110,6 +121,14 @@ export default function StreetViewCanvas({
   const [showColorModal, setShowColorModal] = useState(false);
   const [isLoadingPano, setIsLoadingPano] = useState(true);
   const [panoNotFound, setPanoNotFound] = useState(false);
+  const [currentHeading, setCurrentHeading] = useState<number>(
+    normalizeHeading(heading)
+  );
+  const [isMountedClient, setIsMountedClient] = useState(false);
+
+  useEffect(() => {
+    setIsMountedClient(true);
+  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem("nusantarageo_color_fix");
@@ -307,7 +326,8 @@ export default function StreetViewCanvas({
         motionTrackingControl: false,
         linksControl: !isNoMove,
         clickToGo: !isNoMove,
-        panControl: !isNMPZ,
+        // Matikan kompas bawaan Street View agar tidak ikut ter-invert oleh filter anti-inversi
+        panControl: false,
         zoomControl: !isNMPZ,
         scrollwheel: !isNMPZ,
         disableDoubleClickZoom: isNMPZ,
@@ -319,6 +339,15 @@ export default function StreetViewCanvas({
           mapRef.current,
           panoramaOptions
         );
+        povListenerRef.current = panoramaRef.current.addListener(
+          "pov_changed",
+          () => {
+            const pov = panoramaRef.current?.getPov?.();
+            if (pov && typeof pov.heading === "number") {
+              setCurrentHeading(normalizeHeading(pov.heading));
+            }
+          }
+        );
       } else {
         panoramaRef.current.setOptions(panoramaOptions);
         panoramaRef.current.setPano(panoId);
@@ -327,6 +356,7 @@ export default function StreetViewCanvas({
         panoramaRef.current.setVisible(true);
       }
 
+      setCurrentHeading(normalizeHeading(heading));
       setIsLoadingPano(false);
       setPanoNotFound(false);
     };
@@ -347,6 +377,24 @@ export default function StreetViewCanvas({
       observer.disconnect();
     };
   }, [lat, lng, heading, pitch, zoom, cameraMode]);
+
+  useEffect(() => {
+    return () => {
+      if (povListenerRef.current?.remove) {
+        povListenerRef.current.remove();
+        povListenerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleResetNorth = () => {
+    const panorama = panoramaRef.current;
+    if (!panorama || cameraMode === "NMPZ") return;
+    const pov = panorama.getPov?.();
+    const currentPitch = Number(pov?.pitch) || 0;
+    panorama.setPov({ heading: 0, pitch: currentPitch });
+    setCurrentHeading(0);
+  };
 
   return (
     <div className="w-full h-full relative bg-slate-950 overflow-hidden">
@@ -459,6 +507,111 @@ export default function StreetViewCanvas({
           </div>
         </div>
       )}
+
+      {/* Kompas Interaktif Archipelago Atlas — selalu terlihat di atas Street View & Full Map */}
+      {isMountedClient &&
+        !hideCompass &&
+        createPortal(
+          <button
+            type="button"
+            onClick={handleResetNorth}
+            disabled={cameraMode === "NMPZ"}
+            style={{ filter: "none", colorScheme: "normal" }}
+            title={
+              cameraMode === "NMPZ"
+                ? "Kompas arah pandang (terkunci di mode NMPZ)"
+                : "Klik untuk menghadap ke Utara (Shortcut: N)"
+            }
+            className={`fixed top-20 right-4 z-30 flex items-center gap-2.5 bg-[#0A1628]/95 border border-[#234168] backdrop-blur-md rounded-2xl p-2 pr-3.5 shadow-2xl transition-all ${
+              cameraMode === "NMPZ"
+                ? "cursor-default opacity-95"
+                : "hover:border-[#E8B84B] hover:scale-[1.03] cursor-pointer"
+            }`}
+          >
+            <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
+              {/* Penanda arah hadap kamera di bagian atas */}
+              <div className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[6px] border-b-[#E8B84B] absolute -top-0.5 z-10" />
+
+              {/* Piringan kompas yang berputar mengikuti sudut pandang */}
+              <svg
+                viewBox="0 0 64 64"
+                className="w-14 h-14 transition-transform duration-75"
+                style={{ transform: `rotate(${-currentHeading}deg)` }}
+              >
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="29"
+                  fill="#10223A"
+                  stroke="#234168"
+                  strokeWidth="2"
+                />
+                {/* Label mata angin Indonesia (jarak rapi, tidak menumpuk jarum) */}
+                <text
+                  x="32"
+                  y="14"
+                  textAnchor="middle"
+                  fill="#E8B84B"
+                  fontSize="9"
+                  fontWeight="800"
+                >
+                  U
+                </text>
+                <text
+                  x="53"
+                  y="35"
+                  textAnchor="middle"
+                  fill="#CBD5E1"
+                  fontSize="8"
+                  fontWeight="700"
+                >
+                  T
+                </text>
+                <text
+                  x="32"
+                  y="56"
+                  textAnchor="middle"
+                  fill="#94A3B8"
+                  fontSize="8"
+                  fontWeight="700"
+                >
+                  S
+                </text>
+                <text
+                  x="11"
+                  y="35"
+                  textAnchor="middle"
+                  fill="#CBD5E1"
+                  fontSize="8"
+                  fontWeight="700"
+                >
+                  B
+                </text>
+
+                {/* Jarum Utara (Terracotta) & Selatan (Abu Laut) */}
+                <polygon points="32,17 36,32 28,32" fill="#D95F3B" />
+                <polygon points="32,47 36,32 28,32" fill="#475569" />
+                <circle cx="32" cy="32" r="3" fill="#E8B84B" />
+              </svg>
+            </div>
+
+            <div className="text-left leading-tight">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#E8B84B]">
+                Kompas
+              </span>
+              <span className="text-sm font-extrabold font-mono text-white">
+                {Math.round(currentHeading)}°{" "}
+                <span className="text-[#1FA87A]">
+                  {getCardinalLabel(currentHeading)}
+                </span>
+              </span>
+              <span className="block text-[10px] text-slate-400">
+                {cameraMode === "NMPZ" ? "Terkunci" : "Klik: Utara"}
+              </span>
+            </div>
+          </button>,
+          document.body
+        )}
 
       {/* Petunjuk Shortcut Keyboard (hanya ditampilkan saat mode layar penuh) */}
       {!isCompact && (

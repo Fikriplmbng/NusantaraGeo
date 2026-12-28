@@ -81,10 +81,11 @@ export default function RoundSummaryMap({
           iconAnchor: [12, 12],
         });
 
+        const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${pt.lat},${pt.lng}`;
         L.marker([pt.lat, pt.lng], { icon: actualIcon, zIndexOffset: 500 })
           .addTo(map)
           .bindPopup(
-            `<strong>Ronde ${pt.round} — Lokasi Sebenarnya:</strong><br/>${pt.label}`
+            `<strong>Ronde ${pt.round} — Lokasi Sebenarnya:</strong><br/>${pt.label}<br/><a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:700;text-decoration:underline;display:inline-block;margin-top:4px;">Buka di Google Maps ↗</a>`
           );
       });
 

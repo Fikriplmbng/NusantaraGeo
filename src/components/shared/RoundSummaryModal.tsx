@@ -14,8 +14,9 @@ import {
   Music,
   Landmark,
   RotateCcw,
+  ExternalLink,
 } from "lucide-react";
-import type { GameQuestion, PlayerRoundRecord } from "@/types/game";
+import type { AnswerMatchType, GameQuestion, PlayerRoundRecord } from "@/types/game";
 import type { SummaryMapActualPoint, SummaryMapPlayer } from "./RoundSummaryMap";
 
 const RoundSummaryMap = dynamic(() => import("./RoundSummaryMap"), {
@@ -47,6 +48,8 @@ interface PlayerResult {
   guessLng?: number | null;
   distanceKm?: number | null;
   guessTimeSec?: number | null;
+  guessAnswer?: string | null;
+  answerMatchType?: AnswerMatchType | null;
   roundHistory?: PlayerRoundRecord[];
 }
 
@@ -175,6 +178,11 @@ export default function RoundSummaryModal({
       ? `${question.city || "Lokasi"}, ${question.province || "Indonesia"}`
       : `${question.title || "Jawaban"} — ${question.province || "Nusantara"}`;
 
+  const googleMapsUrl =
+    typeof question?.lat === "number" && typeof question?.lng === "number"
+      ? `https://www.google.com/maps/search/?api=1&query=${question.lat},${question.lng}`
+      : null;
+
   return (
     <div className="fixed inset-0 z-50 w-screen h-screen bg-[#0D1320] flex flex-col lg:flex-row overflow-hidden">
       {/* PANEL KIRI: Peta Keseluruhan / Reveal Jawaban & Pin Tebakan Pemain */}
@@ -202,6 +210,21 @@ export default function RoundSummaryModal({
                     {isFinished ? "Semua Lokasi & Tebakan" : locationTitle}
                   </span>
                 </h2>
+                {googleMapsUrl && (
+                  <a
+                    href={googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-1.5 bg-[#10223A] hover:bg-[#162E4E] border border-[#234168] hover:border-[#E8B84B] text-[#E8B84B] text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    <ExternalLink size={12} />
+                    <span>
+                      {isFinished
+                        ? "Buka Lokasi Ronde Terakhir di Google Maps"
+                        : "Buka di Google Maps"}
+                    </span>
+                  </a>
+                )}
               </div>
 
               {/* Legenda Warna Pin */}
@@ -364,6 +387,30 @@ export default function RoundSummaryModal({
                         {!isFinished && typeof p.distanceKm === "number" && (
                           <span className="text-cyan-400 font-semibold">
                             {p.distanceKm.toFixed(2)} km
+                          </span>
+                        )}
+                        {!isFinished && gameMode !== "PINPOINTING" && p.guessAnswer && (
+                          <span className="text-slate-300 font-medium truncate max-w-[180px]">
+                            “{p.guessAnswer}”
+                          </span>
+                        )}
+                        {!isFinished && gameMode !== "PINPOINTING" && p.answerMatchType && (
+                          <span
+                            className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
+                              p.answerMatchType === "CITY" || p.answerMatchType === "EXACT"
+                                ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/40"
+                                : p.answerMatchType === "PROVINCE"
+                                ? "bg-amber-500/20 text-amber-300 border-amber-400/40"
+                                : "bg-rose-500/20 text-rose-300 border-rose-400/40"
+                            }`}
+                          >
+                            {p.answerMatchType === "CITY"
+                              ? "Kota Tepat"
+                              : p.answerMatchType === "PROVINCE"
+                              ? "Provinsi Benar"
+                              : p.answerMatchType === "EXACT"
+                              ? "Tepat"
+                              : "Kurang Tepat"}
                           </span>
                         )}
                       </div>

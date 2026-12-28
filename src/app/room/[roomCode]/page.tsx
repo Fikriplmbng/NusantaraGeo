@@ -10,13 +10,13 @@ import StreetViewCanvas from "@/components/game-modes/StreetViewCanvas";
 import dynamic from "next/dynamic";
 import AnthemPlayer from "@/components/game-modes/AnthemPlayer";
 import CultureViewer from "@/components/game-modes/CultureViewer";
+import CityCountryInput from "@/components/game-modes/CityCountryInput";
 import GameHUD from "@/components/shared/GameHUD";
 import RoundSummaryModal from "@/components/shared/RoundSummaryModal";
 import {
   ArrowLeft,
   Home,
   User,
-  Send,
   AlertCircle,
   X,
   Users,
@@ -72,6 +72,10 @@ export default function RoomPage() {
   const activeRoundKeyRef = useRef<string>("");
   const activeRoundNumRef = useRef<number>(1);
   const roomStatusRef = useRef<string>("WAITING");
+  const lastTickRef = useRef<{ round: number; timeLeft: number }>({
+    round: 0,
+    timeLeft: Number.MAX_SAFE_INTEGER,
+  });
 
   useEffect(() => {
     const socket = getSocket();
@@ -90,31 +94,56 @@ export default function RoomPage() {
       setRoom(updatedRoom);
       activeRoundNumRef.current = updatedRoom.currentRound;
       roomStatusRef.current = updatedRoom.status;
-      setTimeLeft(updatedRoom.timeLeft);
 
       if (updatedRoom.status === "IN_PROGRESS") {
         const roundKey = `${updatedRoom.roomCode}:${updatedRoom.currentRound}`;
         if (activeRoundKeyRef.current !== roundKey) {
           activeRoundKeyRef.current = roundKey;
+          lastTickRef.current = {
+            round: updatedRoom.currentRound,
+            timeLeft: updatedRoom.timeLeft,
+          };
+          setTimeLeft(updatedRoom.timeLeft);
           setSelectedGuess(null);
           setCityAnswer("");
           setRoomError(null);
           setIsSwapped(false);
+        } else {
+          // Cegah glitch lompat mundur pada timer saat room_state masuk di tengah ronde yang sama
+          const nextSec = updatedRoom.roundEndsAt
+            ? Math.max(0, Math.ceil((updatedRoom.roundEndsAt - Date.now()) / 1000))
+            : updatedRoom.timeLeft;
+          if (nextSec <= lastTickRef.current.timeLeft) {
+            lastTickRef.current = {
+              round: updatedRoom.currentRound,
+              timeLeft: nextSec,
+            };
+            setTimeLeft(nextSec);
+          }
         }
       } else {
         activeRoundKeyRef.current = "";
+        setTimeLeft(updatedRoom.timeLeft);
         setIsSwapped(false);
       }
     };
 
     const onTimerTick = (payload: number | TimerTickPayload) => {
       if (roomStatusRef.current !== "IN_PROGRESS") return;
-      if (typeof payload === "number") {
-        setTimeLeft(payload);
+      const incomingRound =
+        typeof payload === "number" ? activeRoundNumRef.current : payload.round;
+      const incomingTime = typeof payload === "number" ? payload : payload.timeLeft;
+
+      if (incomingRound !== activeRoundNumRef.current) return;
+      if (
+        lastTickRef.current.round === incomingRound &&
+        incomingTime > lastTickRef.current.timeLeft
+      ) {
         return;
       }
-      if (payload.round !== activeRoundNumRef.current) return;
-      setTimeLeft(payload.timeLeft);
+
+      lastTickRef.current = { round: incomingRound, timeLeft: incomingTime };
+      setTimeLeft(incomingTime);
     };
 
     const onRoomError = (err: RoomErrorPayload) => {
@@ -173,7 +202,12 @@ export default function RoomPage() {
         return;
       }
 
-      if (isTyping || e.repeat || currentPlayerState?.hasGuessed) return;
+      if (isTyping || e.repeat) return;
+
+      const allowPinChange =
+        room.settings.gameMode === "PINPOINTING" &&
+        room.settings.pinpointSubmitMode === "ALLOW_CHANGE";
+      if (currentPlayerState?.hasGuessed && !allowPinChange) return;
 
       if (e.code !== "Space" && e.key !== " ") return;
 
@@ -233,6 +267,11 @@ export default function RoomPage() {
   };
 
   const handleSelectPin = (lat: number, lng: number) => {
+    const isLocked =
+      Boolean(currentPlayer?.hasGuessed) &&
+      (room.settings.pinpointSubmitMode || "LOCK") === "LOCK";
+    if (isLocked) return;
+
     setSelectedGuess({ lat, lng });
     getSocket().emit("update_draft_guess", {
       roomCode,
@@ -418,6 +457,7 @@ export default function RoomPage() {
                   zoom={currentQuestion.zoom || 1}
                   cameraMode={room.settings.cameraControl}
                   isCompact={isSwapped}
+                  hideCompass={Boolean(room.settings.hideCompass)}
                 />
               </div>
             </div>
@@ -427,6 +467,7 @@ export default function RoomPage() {
               onSelectGuess={handleSelectPin}
               onConfirmGuess={handleConfirmPinpoint}
               hasGuessed={Boolean(currentPlayer?.hasGuessed)}
+              submitMode={room.settings.pinpointSubmitMode || "LOCK"}
               isFullView={isSwapped}
               onToggleSwap={() => setIsSwapped((prev) => !prev)}
             />
@@ -444,34 +485,17 @@ export default function RoomPage() {
               pitch={currentQuestion.pitch || 0}
               zoom={currentQuestion.zoom || 1}
               cameraMode={room.settings.cameraControl}
+              hideCompass={Boolean(room.settings.hideCompass)}
             />
 
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-lg px-4">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSubmitTextGuess(cityAnswer);
-                }}
-                className="bg-slate-900/95 border border-slate-700 p-3 rounded-2xl shadow-2xl backdrop-blur-md flex gap-2"
-              >
-                <input
-                  type="text"
-                  disabled={Boolean(currentPlayer?.hasGuessed)}
-                  value={cityAnswer}
-                  onChange={(e) => handleCityAnswerChange(e.target.value)}
-                  placeholder="Ketik nama Kota atau Provinsi (misal: Ternate)..."
-                  className="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-400"
-                />
-                <button
-                  type="submit"
-                  disabled={Boolean(currentPlayer?.hasGuessed) || !cityAnswer.trim()}
-                  className="bg-teal-500 hover:bg-teal-400 disabled:opacity-50 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Send size={16} />
-                  <span>Tebak</span>
-                </button>
-              </form>
-            </div>
+            <CityCountryInput
+              value={cityAnswer}
+              onChange={handleCityAnswerChange}
+              onSubmit={handleSubmitTextGuess}
+              hasGuessed={Boolean(currentPlayer?.hasGuessed)}
+              wrongGuesses={currentPlayer?.wrongGuesses || []}
+              maxLives={currentPlayer?.maxLives || 3}
+            />
           </>
         )}
 

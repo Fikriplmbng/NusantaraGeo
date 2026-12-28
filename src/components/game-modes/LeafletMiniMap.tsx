@@ -16,6 +16,7 @@ interface LeafletMiniMapProps {
   onSelectGuess: (lat: number, lng: number) => void;
   onConfirmGuess: () => void;
   hasGuessed: boolean;
+  submitMode?: "LOCK" | "ALLOW_CHANGE";
   isFullView?: boolean;
   onToggleSwap?: () => void;
 }
@@ -25,6 +26,7 @@ export default function LeafletMiniMap({
   onSelectGuess,
   onConfirmGuess,
   hasGuessed,
+  submitMode = "LOCK",
   isFullView = false,
   onToggleSwap,
 }: LeafletMiniMapProps) {
@@ -33,6 +35,7 @@ export default function LeafletMiniMap({
   const markerRef = useRef<any>(null);
   const leafletRef = useRef<any>(null);
   const onSelectGuessRef = useRef(onSelectGuess);
+  const isLockedRef = useRef(hasGuessed && submitMode === "LOCK");
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
@@ -40,6 +43,10 @@ export default function LeafletMiniMap({
   useEffect(() => {
     onSelectGuessRef.current = onSelectGuess;
   }, [onSelectGuess]);
+
+  useEffect(() => {
+    isLockedRef.current = hasGuessed && submitMode === "LOCK";
+  }, [hasGuessed, submitMode]);
 
   useEffect(() => {
     let isMounted = true;
@@ -66,6 +73,7 @@ export default function LeafletMiniMap({
       }).addTo(map);
 
       map.on("click", (e: any) => {
+        if (isLockedRef.current) return;
         onSelectGuessRef.current(e.latlng.lat, e.latlng.lng);
       });
 
@@ -222,17 +230,19 @@ export default function LeafletMiniMap({
         className={
           isFullView
             ? "fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-md px-4"
-            : "shrink-0"
+            : "shrink-0 flex flex-col"
         }
       >
         <button
           type="button"
-          disabled={!selectedGuess || hasGuessed}
+          disabled={
+            !selectedGuess || (hasGuessed && submitMode === "LOCK")
+          }
           onClick={onConfirmGuess}
           className={`w-full font-black text-xs uppercase tracking-wider transition-colors shadow-lg ${
             isFullView ? "py-3 rounded-xl border" : "py-2.5 rounded-b-xl"
           } ${
-            hasGuessed
+            hasGuessed && submitMode === "LOCK"
               ? "bg-emerald-600 border-emerald-400 text-white cursor-default"
               : selectedGuess
               ? "bg-emerald-500 hover:bg-emerald-400 border-emerald-300 text-slate-950 cursor-pointer"
@@ -241,8 +251,10 @@ export default function LeafletMiniMap({
               : "bg-slate-800 text-slate-400 border border-t-0 border-slate-700 cursor-not-allowed"
           }`}
         >
-          {hasGuessed
-            ? "Tebakan Terkunci — Menunggu Ronde Selesai"
+          {hasGuessed && submitMode === "LOCK"
+            ? "Tebakan Terkunci"
+            : hasGuessed && submitMode === "ALLOW_CHANGE"
+            ? "Perbarui Tebakan (Space)"
             : selectedGuess
             ? "Kunci Lokasi Tebakan (Space)"
             : "Klik Titik di Peta untuk Menebak"}

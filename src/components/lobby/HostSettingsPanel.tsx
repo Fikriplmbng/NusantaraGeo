@@ -28,6 +28,7 @@ interface HostSettingsPanelProps {
     cameraControl: "NORMAL" | "NO_MOVE" | "NMPZ";
     roundTimeSec: number;
     totalRounds: number;
+    pinpointSubmitMode?: "LOCK" | "ALLOW_CHANGE";
     scoreMode?: string;
     includeProvinceBonus?: boolean;
     hideCompass?: boolean;
@@ -710,6 +711,27 @@ export default function HostSettingsPanel({
                   <option value={90}>90 Seconds</option>
                   <option value={120}>120 Seconds</option>
                   <option value={0}>No Time Limit</option>
+                </select>
+              </div>
+
+              <div>
+                <span className="block text-[11px] text-slate-400 mb-1">
+                  Mode submit Pinpoint
+                </span>
+                <select
+                  disabled={!isHost}
+                  value={settings.pinpointSubmitMode || "LOCK"}
+                  onChange={(e) =>
+                    onUpdateSettings({
+                      pinpointSubmitMode: e.target.value as
+                        | "LOCK"
+                        | "ALLOW_CHANGE",
+                    })
+                  }
+                  className="w-full bg-[#32373D] border border-white/15 rounded px-2.5 py-2 text-white font-semibold focus:outline-none"
+                >
+                  <option value="LOCK">Kunci otomatis saat submit (Default)</option>
+                  <option value="ALLOW_CHANGE">Boleh ganti pin setelah submit</option>
                 </select>
               </div>
 

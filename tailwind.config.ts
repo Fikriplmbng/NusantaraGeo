@@ -7,7 +7,11 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // Anda bisa menambahkan palet warna custom di sini nanti jika diperlukan
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+      },
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",

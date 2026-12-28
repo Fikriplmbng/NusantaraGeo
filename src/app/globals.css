@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Identitas Tipografi Archipelago Atlas: Heading dengan Space Grotesk */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
 /* Pola grid garis lintang/bujur halus khas peta maritim Archipelago Atlas */
 .atlas-bg {
   background-color: #0a1628;
