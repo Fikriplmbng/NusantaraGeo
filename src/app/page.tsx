@@ -34,35 +34,40 @@ const MODE_TILES = [
     id: "PINPOINTING",
     title: "Pinpointing 360°",
     subtitle: "Eksplorasi Street View",
-    bgClass: "bg-rose-600 hover:bg-rose-500 shadow-rose-600/30",
+    bgClass:
+      "bg-gradient-to-br from-[#D95F3B] to-[#B44626] hover:from-[#E46F4C] hover:to-[#C65230] shadow-[#D95F3B]/25",
     icon: Crosshair,
   },
   {
     id: "CITY_COUNTRY",
     title: "Kota & Provinsi",
     subtitle: "Tebak Wilayah Cepat",
-    bgClass: "bg-teal-600 hover:bg-teal-500 shadow-teal-600/30",
+    bgClass:
+      "bg-gradient-to-br from-[#1FA87A] to-[#157E5B] hover:from-[#28BC8A] hover:to-[#1B926A] shadow-[#1FA87A]/25",
     icon: Building2,
   },
   {
     id: "ANTHEM",
     title: "Lagu & Anthem",
     subtitle: "Tebak Audio Daerah",
-    bgClass: "bg-blue-600 hover:bg-blue-500 shadow-blue-600/30",
+    bgClass:
+      "bg-gradient-to-br from-[#1E6B8A] to-[#154D66] hover:from-[#2680A3] hover:to-[#1C6180] shadow-[#1E6B8A]/25",
     icon: Music,
   },
   {
     id: "CULTURE",
     title: "Budaya Nusantara",
     subtitle: "Tebak Warisan & Adat",
-    bgClass: "bg-amber-600 hover:bg-amber-500 shadow-amber-600/30",
+    bgClass:
+      "bg-gradient-to-br from-[#C89632] to-[#9E721D] hover:from-[#E8B84B] hover:to-[#B88624] shadow-[#E8B84B]/20",
     icon: Landmark,
   },
   {
     id: "CUSTOM_MAP",
-    title: "Buat Custom Map",
+    title: "Buat Peta Kustom",
     subtitle: "Editor Titik Lokasi",
-    bgClass: "bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/30",
+    bgClass:
+      "bg-gradient-to-br from-[#354E8A] to-[#243866] hover:from-[#4260A8] hover:to-[#2E467D] shadow-[#354E8A]/25",
     icon: PlusCircle,
   },
 ];
@@ -156,18 +161,9 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col relative overflow-x-hidden selection:bg-emerald-500 selection:text-white">
-      {/* Latar Belakang Kosmik Berbintang ala GeoGuessr */}
-      <div
-        className="pointer-events-none fixed inset-0 opacity-45"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.22), transparent 40%), radial-gradient(circle at 80% 30%, rgba(16, 185, 129, 0.16), transparent 45%), radial-gradient(1px 1px at 15% 25%, #ffffff 100%, transparent), radial-gradient(1.5px 1.5px at 45% 15%, #93c5fd 100%, transparent), radial-gradient(1px 1px at 75% 40%, #ffffff 100%, transparent), radial-gradient(1.5px 1.5px at 85% 75%, #6ee7b7 100%, transparent), radial-gradient(1px 1px at 30% 80%, #ffffff 100%, transparent)",
-        }}
-      />
-
+    <div className="min-h-screen atlas-bg text-slate-100 flex flex-col relative overflow-x-hidden selection:bg-[#E8B84B] selection:text-[#0A1628]">
       {/* 1. TOP NAVIGATION BAR */}
-      <header className="relative z-20 border-b border-slate-800/80 bg-[#0B0F19]/85 backdrop-blur-md px-6 py-3.5">
+      <header className="relative z-20 border-b border-[#234168]/80 bg-[#0A1628]/90 backdrop-blur-md px-6 py-3.5">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
           {/* Logo & Menu Kiri */}
           <div className="flex items-center gap-8">
@@ -175,42 +171,42 @@ export default function HomePage() {
               onClick={() => router.push("/")}
               className="flex items-center gap-2.5 cursor-pointer group"
             >
-              <div className="bg-gradient-to-br from-rose-500 to-amber-500 p-2 rounded-xl shadow-lg shadow-rose-500/20 group-hover:scale-105 transition-transform">
-                <MapPin size={22} className="text-white" />
+              <div className="bg-gradient-to-br from-[#E8B84B] to-[#D95F3B] p-2 rounded-xl shadow-lg shadow-[#E8B84B]/20 group-hover:scale-105 transition-transform">
+                <Compass size={22} className="text-[#0A1628]" strokeWidth={2.5} />
               </div>
-              <span className="text-xl font-black italic tracking-wider text-white">
-                NUSANTARA<span className="text-emerald-400">GEO</span>
+              <span className="text-xl font-extrabold tracking-tight text-white">
+                Nusantara<span className="text-[#E8B84B]">Geo</span>
               </span>
             </div>
 
-            <nav className="hidden md:flex items-center gap-6 text-sm font-bold tracking-wide text-slate-300">
+            <nav className="hidden md:flex items-center gap-6 text-xs font-bold uppercase tracking-widest text-slate-300">
               <button
                 onClick={() => createAndEnterRoom("PINPOINTING")}
-                className="hover:text-white transition-colors"
+                className="hover:text-[#E8B84B] transition-colors"
               >
-                SINGLEPLAYER
+                Pemain Tunggal
               </button>
               <button
                 onClick={() => createAndEnterRoom("PINPOINTING")}
-                className="hover:text-white transition-colors"
+                className="hover:text-[#E8B84B] transition-colors"
               >
-                MULTIPLAYER
+                Multiplayer
               </button>
               <button
                 onClick={() => router.push("/map-builder")}
-                className="hover:text-emerald-400 transition-colors"
+                className="hover:text-[#1FA87A] transition-colors"
               >
-                MAP BUILDER
+                Editor Peta
               </button>
             </nav>
           </div>
 
           {/* Input Nickname Langsung di Header Kanan */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-[#131A2B] border border-slate-700/80 rounded-full px-3.5 py-1.5 focus-within:border-emerald-500 transition-colors">
-              <User size={15} className="text-emerald-400" />
+            <div className="flex items-center gap-2 bg-[#10223A] border border-[#234168] rounded-full px-3.5 py-1.5 focus-within:border-[#E8B84B] transition-colors">
+              <User size={15} className="text-[#E8B84B]" />
               <span className="text-[11px] font-bold uppercase text-slate-400 hidden sm:inline">
-                Nickname:
+                Nama:
               </span>
               <input
                 type="text"
@@ -309,51 +305,51 @@ export default function HomePage() {
           {/* ZONA TENGAH: HERO GLOBE + QUICK PLAY & JOIN BAR */}
           <section className="lg:col-span-6 flex flex-col items-center text-center space-y-6 py-2">
             {/* Pill Status Live Pemain */}
-            <div className="inline-flex items-center gap-3 bg-[#131A2B]/90 border border-slate-700/80 px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg">
-              <span className="flex items-center gap-1.5 text-rose-400 font-bold">
-                <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+            <div className="inline-flex items-center gap-3 bg-[#10223A]/90 border border-[#234168] px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg">
+              <span className="flex items-center gap-1.5 text-[#D95F3B] font-bold">
+                <span className="w-2 h-2 rounded-full bg-[#D95F3B] animate-ping" />
                 LIVE
               </span>
-              <span className="text-slate-600">|</span>
+              <span className="text-[#234168]">|</span>
               <span className="text-slate-200 flex items-center gap-1.5">
-                <Users size={14} className="text-emerald-400" />
+                <Users size={14} className="text-[#1FA87A]" />
                 <strong>{onlineCount}</strong> penjelajah online
               </span>
-              <span className="text-slate-600">|</span>
+              <span className="text-[#234168]">|</span>
               <span className="text-slate-400">{openRooms.length} room aktif</span>
             </div>
 
-            {/* Ilustrasi Visual Globe & Pin Tengah (Terinspirasi Avatar Globe GeoGuessr) */}
+            {/* Ilustrasi Visual Kompas & Pin Tengah (Archipelago Atlas) */}
             <div className="relative flex flex-col items-center justify-center my-2">
-              <div className="absolute w-52 h-52 rounded-full bg-emerald-500/20 blur-3xl" />
+              <div className="absolute w-56 h-56 rounded-full bg-[#E8B84B]/15 blur-3xl" />
               <div className="relative z-10 flex flex-col items-center">
                 {/* Pin Penjelajah Melayang */}
-                <div className="bg-gradient-to-b from-rose-500 to-rose-600 p-3.5 rounded-2xl shadow-2xl shadow-rose-600/40 border-2 border-rose-300/40 -mb-4 z-20 animate-bounce">
-                  <MapPin size={32} className="text-white" />
+                <div className="bg-gradient-to-b from-[#E8B84B] to-[#D95F3B] p-3.5 rounded-2xl shadow-2xl shadow-[#D95F3B]/35 border-2 border-[#E8B84B]/50 -mb-4 z-20 animate-bounce">
+                  <MapPin size={30} className="text-[#0A1628]" strokeWidth={2.5} />
                 </div>
                 {/* Bola Dunia Bercahaya */}
-                <div className="w-40 h-40 rounded-full bg-gradient-to-br from-blue-600 via-teal-500 to-emerald-600 p-1 shadow-[0_0_50px_rgba(16,185,129,0.35)] flex items-center justify-center">
-                  <div className="w-full h-full rounded-full bg-[#0E1726]/80 backdrop-blur-sm flex items-center justify-center border border-emerald-300/30">
-                    <Globe2 size={84} className="text-emerald-400 opacity-90" />
+                <div className="w-40 h-40 rounded-full bg-gradient-to-br from-[#E8B84B] via-[#1FA87A] to-[#1E6B8A] p-1 shadow-[0_0_50px_rgba(31,168,122,0.3)] flex items-center justify-center">
+                  <div className="w-full h-full rounded-full bg-[#0A1628]/90 backdrop-blur-sm flex items-center justify-center border border-[#E8B84B]/30">
+                    <Globe2 size={82} className="text-[#E8B84B] opacity-90" />
                   </div>
                 </div>
               </div>
-              <h1 className="mt-5 text-2xl sm:text-3xl font-black italic tracking-tight text-white">
-                JELAJAHI SUDUT NUSANTARA
+              <h1 className="mt-5 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Jelajahi Sudut <span className="text-[#E8B84B]">Nusantara</span>
               </h1>
-              <p className="text-xs sm:text-sm text-slate-400 max-w-md mt-1">
-                Tebak lokasi Street View 360°, lagu daerah, dan warisan budaya bersama teman secara real-time.
+              <p className="text-xs sm:text-sm text-slate-300 max-w-md mt-1">
+                Atlas interaktif Indonesia — tebak Street View 360°, lagu daerah, dan warisan budaya bersama teman secara real-time.
               </p>
             </div>
 
-            {/* Action Bar Utama (Gaya Geotastic Quick Play + Input Kode Room) */}
+            {/* Action Bar Utama */}
             <div className="w-full max-w-xl space-y-3">
               <button
                 onClick={() => createAndEnterRoom("PINPOINTING")}
-                className="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black italic text-lg py-4 px-6 rounded-xl shadow-xl shadow-emerald-500/25 flex items-center justify-center gap-3 transition-all hover:scale-[1.02] cursor-pointer"
+                className="w-full bg-gradient-to-r from-[#E8B84B] to-[#D9A234] hover:from-[#F2C763] hover:to-[#E8B84B] text-[#0A1628] font-extrabold text-base sm:text-lg py-4 px-6 rounded-xl shadow-xl shadow-[#E8B84B]/20 flex items-center justify-center gap-3 transition-all hover:scale-[1.02] cursor-pointer"
               >
-                <Zap size={24} className="fill-slate-950" />
-                QUICK PLAY — BUAT ROOM BARU
+                <Zap size={22} className="fill-[#0A1628]" />
+                MAIN CEPAT — BUAT ROOM BARU
               </button>
 
               <form onSubmit={handleJoinRoom} className="flex gap-2">
@@ -362,11 +358,11 @@ export default function HomePage() {
                   value={roomCodeInput}
                   onChange={(e) => setRoomCodeInput(e.target.value)}
                   placeholder="Masukkan Kode Room (Contoh: AB12CD)..."
-                  className="flex-1 bg-[#131A2B]/95 border border-slate-700 rounded-xl px-4 py-3 text-sm font-bold text-white uppercase tracking-wider placeholder:normal-case placeholder:font-normal focus:outline-none focus:border-cyan-400"
+                  className="flex-1 bg-[#10223A]/95 border border-[#234168] rounded-xl px-4 py-3 text-sm font-bold text-white uppercase tracking-wider placeholder:normal-case placeholder:font-normal focus:outline-none focus:border-[#E8B84B]"
                 />
                 <button
                   type="submit"
-                  className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-extrabold italic px-6 py-3 rounded-xl flex items-center gap-2 transition-colors cursor-pointer"
+                  className="bg-[#162E4E] hover:bg-[#1D3B63] border border-[#2A4C78] text-white font-bold px-6 py-3 rounded-xl flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   GABUNG <ArrowRight size={18} />
                 </button>
@@ -446,7 +442,7 @@ export default function HomePage() {
           </aside>
         </div>
 
-        {/* 3. ZONA BAWAH: 5 KARTU MODE PERMAINAN (Gaya Tile Geotastic) */}
+        {/* 3. ZONA BAWAH: 5 KARTU MODE PERMAINAN */}
         <section className="pt-2">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
             {MODE_TILES.map((tile) => {
@@ -474,6 +470,23 @@ export default function HomePage() {
           </div>
         </section>
       </main>
+
+      {/* 4. FOOTER HAK CIPTA */}
+      <footer className="relative z-10 border-t border-[#234168]/70 bg-[#0A1628]/85 backdrop-blur-md px-6 py-4 mt-4">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="flex items-center gap-2">
+            <Compass size={14} className="text-[#E8B84B]" />
+            <span>
+              © {new Date().getFullYear()}{" "}
+              <strong className="text-slate-200">NusantaraGeo</strong> — Hak Cipta milik{" "}
+              <strong className="text-[#E8B84B]">Muhammad Fikri Palembang</strong>
+            </span>
+          </div>
+          <span className="text-[11px] text-slate-500">
+            Versi 1.0 • Tema Archipelago Atlas
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

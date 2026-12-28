@@ -319,20 +319,20 @@ export default function HostSettingsPanel({
   };
 
   return (
-    <div className="bg-[#23272A]/95 border border-white/10 rounded-md shadow-2xl overflow-hidden text-slate-200">
-      {/* TOP SUB-TABS (GLOBAL PRESETS | USER PRESETS | ADVANCED OPTIONS) */}
-      <div className="grid grid-cols-3 bg-[#1B1E21] border-b border-white/10 text-xs font-extrabold tracking-wider uppercase">
+    <div className="bg-[#10223A]/95 border border-[#234168] rounded-2xl shadow-2xl overflow-hidden text-slate-200">
+      {/* TOP SUB-TABS */}
+      <div className="grid grid-cols-3 bg-[#0A1628] border-b border-[#234168] text-xs font-extrabold tracking-wider uppercase">
         <button
           type="button"
           onClick={() => setActiveTab("GLOBAL")}
           className={`py-3.5 px-4 flex items-center justify-center gap-2 transition-colors border-b-2 ${
             activeTab === "GLOBAL"
-              ? "bg-[#2B3035] text-white border-white"
+              ? "bg-[#162E4E] text-[#E8B84B] border-[#E8B84B]"
               : "text-slate-400 border-transparent hover:text-slate-200"
           }`}
         >
           <Sparkles size={14} />
-          <span className="truncate">GLOBAL PRESETS</span>
+          <span className="truncate">Preset Resmi</span>
         </button>
 
         <button
@@ -340,12 +340,12 @@ export default function HostSettingsPanel({
           onClick={() => setActiveTab("USER")}
           className={`py-3.5 px-4 flex items-center justify-center gap-2 transition-colors border-b-2 ${
             activeTab === "USER"
-              ? "bg-[#2B3035] text-white border-white"
+              ? "bg-[#162E4E] text-[#E8B84B] border-[#E8B84B]"
               : "text-slate-400 border-transparent hover:text-slate-200"
           }`}
         >
           <Bookmark size={14} />
-          <span className="truncate">USER PRESETS</span>
+          <span className="truncate">Preset Saya</span>
         </button>
 
         <button
@@ -353,12 +353,12 @@ export default function HostSettingsPanel({
           onClick={() => setActiveTab("ADVANCED")}
           className={`py-3.5 px-4 flex items-center justify-center gap-2 transition-colors border-b-2 ${
             activeTab === "ADVANCED"
-              ? "bg-[#2B3035] text-white border-white"
+              ? "bg-[#162E4E] text-[#E8B84B] border-[#E8B84B]"
               : "text-slate-400 border-transparent hover:text-slate-200"
           }`}
         >
           <Sliders size={14} />
-          <span className="truncate">ADVANCED OPTIONS</span>
+          <span className="truncate">Pengaturan</span>
         </button>
       </div>
 
@@ -431,8 +431,8 @@ export default function HostSettingsPanel({
           {/* Header Row */}
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold text-white tracking-tight">
-                Advanced Settings
+              <h2 className="text-xl font-extrabold text-white tracking-tight">
+                Pengaturan Lanjutan
               </h2>
               {!isHost && (
                 <p className="text-xs text-amber-400 mt-0.5">
@@ -471,17 +471,17 @@ export default function HostSettingsPanel({
                   type="button"
                   disabled={!isHost}
                   onClick={() => handleSelectModeTile(tile)}
-                  className={`rounded-md p-3.5 flex flex-col items-center justify-center gap-2.5 transition-all border ${
+                  className={`rounded-xl p-3.5 flex flex-col items-center justify-center gap-2.5 transition-all border ${
                     isSelected
-                      ? "bg-[#E05263] border-rose-300/60 text-white shadow-lg shadow-rose-600/25 scale-[1.02]"
-                      : "bg-[#3A3F45] hover:bg-[#454B52] border-white/10 text-slate-200"
+                      ? "bg-[#D95F3B] border-[#E8B84B]/70 text-white shadow-lg shadow-[#D95F3B]/25 scale-[1.02]"
+                      : "bg-[#162E4E] hover:bg-[#1E3D66] border-[#234168] text-slate-200"
                   } ${!isHost ? "cursor-default" : "cursor-pointer"}`}
                 >
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center ${
                       isSelected
-                        ? "bg-white text-[#E05263]"
-                        : "bg-white/90 text-[#2E3338]"
+                        ? "bg-white text-[#D95F3B]"
+                        : "bg-white/90 text-[#0A1628]"
                     }`}
                   >
                     <Icon size={20} strokeWidth={2.5} />
@@ -503,10 +503,10 @@ export default function HostSettingsPanel({
                   type="button"
                   disabled={!isHost}
                   onClick={handleOpenMapModal}
-                  className="w-full bg-[#26C6DA] hover:bg-[#00ACC1] disabled:opacity-60 text-slate-950 font-extrabold text-xs uppercase tracking-wider py-2.5 px-3 rounded flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full bg-[#1FA87A] hover:bg-[#28BC8A] disabled:opacity-60 text-[#0A1628] font-extrabold text-xs uppercase tracking-wider py-2.5 px-3 rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <MapPin size={15} />
-                  CHANGE MAP...
+                  GANTI PETA...
                 </button>
 
                 <button

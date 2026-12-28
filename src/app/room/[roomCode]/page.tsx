@@ -276,20 +276,14 @@ export default function RoomPage() {
       MODE_TITLES[room.settings.gameMode] || room.settings.gameMode;
 
     return (
-      <div
-        className="min-h-screen flex flex-col text-slate-100 bg-[#14171A] relative overflow-x-hidden"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 15% 25%, rgba(16, 185, 129, 0.14), transparent 45%), radial-gradient(circle at 85% 75%, rgba(6, 182, 212, 0.16), transparent 50%), linear-gradient(180deg, #101418 0%, #1B2228 100%)",
-        }}
-      >
-        {/* TOP BAR LOBBY (Gaya Geotastic) */}
-        <header className="bg-[#181B1E]/95 border-b border-white/10 px-4 sm:px-6 py-3 flex items-center justify-between">
+      <div className="min-h-screen flex flex-col text-slate-100 atlas-bg relative overflow-x-hidden">
+        {/* TOP BAR LOBBY */}
+        <header className="bg-[#0A1628]/90 backdrop-blur-md border-b border-[#234168]/80 px-4 sm:px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => router.push("/")}
-              className="p-2 rounded hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="p-2 rounded-lg hover:bg-[#162E4E] text-slate-300 hover:text-[#E8B84B] transition-colors cursor-pointer"
               title="Kembali"
             >
               <ArrowLeft size={18} />
@@ -297,13 +291,13 @@ export default function RoomPage() {
             <button
               type="button"
               onClick={() => router.push("/")}
-              className="p-2 rounded hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="p-2 rounded-lg hover:bg-[#162E4E] text-slate-300 hover:text-[#E8B84B] transition-colors cursor-pointer"
               title="Halaman Utama"
             >
               <Home size={18} />
             </button>
-            <span className="hidden sm:inline text-xs font-extrabold uppercase tracking-widest text-slate-400 pl-2 border-l border-white/10">
-              NUSANTARAGEO LOBBY
+            <span className="hidden sm:inline text-xs font-extrabold uppercase tracking-widest text-[#E8B84B] pl-2 border-l border-[#234168]">
+              Lobi Ekspedisi
             </span>
           </div>
 
@@ -311,8 +305,8 @@ export default function RoomPage() {
             {modeLabel}
           </h1>
 
-          <div className="flex items-center gap-2 bg-[#252A2E] border border-white/10 px-3 py-1.5 rounded-full text-xs font-bold text-slate-200">
-            <User size={14} className="text-cyan-400" />
+          <div className="flex items-center gap-2 bg-[#10223A] border border-[#234168] px-3 py-1.5 rounded-full text-xs font-bold text-slate-200">
+            <User size={14} className="text-[#E8B84B]" />
             <span>{nickname}</span>
           </div>
         </header>

@@ -54,9 +54,11 @@ export default function LeafletMiniMap({
       const map = L.map(mapContainerRef.current, {
         center: [-2.5, 118.0],
         zoom: 5,
-        zoomControl: true,
+        zoomControl: false,
         attributionControl: false,
       });
+
+      L.control.zoom({ position: "bottomleft" }).addTo(map);
 
       // Menggunakan Official Google Road Tiles
       L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {

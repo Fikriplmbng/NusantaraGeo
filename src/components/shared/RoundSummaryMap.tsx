@@ -52,8 +52,11 @@ export default function RoundSummaryMap({
       const map = L.map(containerRef.current, {
         center: [first.lat, first.lng],
         zoom: 5,
+        zoomControl: false,
         attributionControl: false,
       });
+
+      L.control.zoom({ position: "bottomright" }).addTo(map);
 
       L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
         maxZoom: 19,

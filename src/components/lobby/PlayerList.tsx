@@ -48,14 +48,16 @@ export default function PlayerList({
   };
 
   return (
-    <div className="bg-[#23272A]/95 border border-white/10 rounded-md shadow-2xl p-5 flex flex-col justify-between h-full min-h-[540px] text-slate-200">
+    <div className="bg-[#10223A]/95 border border-[#234168] rounded-2xl shadow-2xl p-5 flex flex-col justify-between h-full min-h-[540px] text-slate-200">
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-white tracking-tight">Players</h2>
+          <h2 className="text-2xl font-extrabold text-white tracking-tight">
+            Penjelajah
+          </h2>
           <button
             type="button"
             onClick={handleCopyInvite}
-            className="flex items-center gap-1.5 bg-[#32373D] hover:bg-[#3E444B] text-xs font-mono font-bold text-cyan-400 px-2.5 py-1.5 rounded border border-white/15 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 bg-[#0A1628] hover:bg-[#162E4E] text-xs font-mono font-bold text-[#E8B84B] px-3 py-1.5 rounded-lg border border-[#234168] transition-colors cursor-pointer"
             title="Salin Kode Room"
           >
             {copied ? <Check size={13} /> : <Copy size={13} />}
@@ -63,15 +65,15 @@ export default function PlayerList({
           </button>
         </div>
 
-        {/* Tombol + ADD ADDITIONAL PLAYER (Gaya Geotastic) */}
+        {/* Tombol Tambah Pemain Lokal */}
         <button
           type="button"
           onClick={handleAddPlayerClick}
           disabled={!isHost}
-          className="w-full bg-[#2B3035] hover:bg-[#363C42] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded border border-white/25 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          className="w-full bg-[#162E4E] hover:bg-[#1E3D66] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl border border-[#2A4C78] flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
-          <UserPlus size={15} />
-          <span>ADD ADDITIONAL PLAYER</span>
+          <UserPlus size={15} className="text-[#E8B84B]" />
+          <span>Tambah Pemain Lokal</span>
         </button>
 
         <p className="text-[11px] leading-relaxed text-slate-400">
@@ -122,19 +124,19 @@ export default function PlayerList({
         </div>
       </div>
 
-      {/* Tombol CTA Bawah START GAME (Cyan Solid ala Geotastic) */}
+      {/* Tombol CTA Bawah Mulai Petualangan */}
       <div className="pt-6">
         {isHost ? (
           <button
             type="button"
             onClick={onStartGame}
-            className="w-full bg-[#26C6DA] hover:bg-[#00ACC1] text-slate-950 font-black text-sm uppercase tracking-wider py-3.5 px-6 rounded shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] cursor-pointer"
+            className="w-full bg-gradient-to-r from-[#E8B84B] to-[#D9A234] hover:from-[#F2C763] hover:to-[#E8B84B] text-[#0A1628] font-extrabold text-sm uppercase tracking-wider py-3.5 px-6 rounded-xl shadow-lg shadow-[#E8B84B]/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] cursor-pointer"
           >
-            <Play size={17} className="fill-slate-950" />
-            <span>START GAME</span>
+            <Play size={17} className="fill-[#0A1628]" />
+            <span>Mulai Petualangan</span>
           </button>
         ) : (
-          <div className="w-full bg-[#2B3035] border border-white/10 text-slate-300 text-xs font-bold uppercase tracking-wider py-3.5 px-4 rounded text-center">
+          <div className="w-full bg-[#0A1628] border border-[#234168] text-slate-300 text-xs font-bold uppercase tracking-wider py-3.5 px-4 rounded-xl text-center">
             Menunggu Host Memulai...
           </div>
         )}

@@ -305,14 +305,14 @@ export default function MapBuilderPage() {
               type="text"
               value={lat}
               onChange={(e) => setLat(e.target.value)}
-              placeholder="Latitude (mis: -6.195)"
+              placeholder="Lat (-6.195)"
               className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
             />
             <input
               type="text"
               value={lng}
               onChange={(e) => setLng(e.target.value)}
-              placeholder="Longitude (mis: 106.823)"
+              placeholder="Lng (106.823)"
               className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
             />
             <button

@@ -471,7 +471,11 @@ export default function RoundSummaryModal({
               onClick={onNextRound}
               className="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
-              <span>Lanjut ke Ronde Berikutnya</span>
+              <span>
+                {currentRound && totalRounds && currentRound >= totalRounds
+                  ? "Lihat Skor Akhir"
+                  : "Lanjut ke Ronde Berikutnya"}
+              </span>
               <ArrowRight size={17} />
             </button>
           ) : (

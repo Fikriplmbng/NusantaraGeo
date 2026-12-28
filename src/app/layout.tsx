@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
 
 export const metadata: Metadata = {
-  title: "NusantaraGeo",
-  description: "Game Edukasi Geografi & Budaya Interaktif Multiplayer",
+  title: "NusantaraGeo — Atlas Petualangan Indonesia",
+  description: "Game Edukasi Geografi & Budaya Indonesia Interaktif Multiplayer",
 };
 
 export default function RootLayout({
@@ -20,7 +23,9 @@ export default function RootLayout({
         {/* Mencegah Dark Reader / Auto Dark Mode membalikkan warna kanvas Street View */}
         <meta name="darkreader-lock" />
       </head>
-      <body className={`${inter.className} bg-slate-900 text-slate-100 min-h-screen antialiased`}>
+      <body
+        className={`${plusJakartaSans.className} bg-[#0A1628] text-slate-100 min-h-screen antialiased`}
+      >
         {children}
       </body>
     </html>
