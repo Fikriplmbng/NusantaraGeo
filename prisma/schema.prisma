@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GameMode {
+  PINPOINTING      // Mode 1: Street View + Tebak Titik di Mini-Map Leaflet
+  CITY_COUNTRY     // Mode 2: Street View + Input Autocomplete Kota/Negara
+  ANTHEM           // Mode 3: Pemutar Audio + Tebak Negara/Provinsi
+  CULTURE          // Mode 4: Gambar HD Budaya + Tebak Nama/Provinsi
+}
+
+enum CameraControl {
+  NORMAL           // Bebas bergerak (links aktif), pan, dan zoom
+  NO_MOVE          // Titik terkunci (links mati), hanya bisa pan dan zoom
+  NMPZ             // No Move, No Pan, No Zoom (statis penuh)
+}
+
+enum AnthemOriginType {
+  NATIONAL         // Lagu Kebangsaan Negara
+  REGIONAL         // Lagu Daerah Provinsi di Indonesia
+}
+
+enum CultureCategory {
+  RUMAH_ADAT
+  PAKAIAN_ADAT
+  SENJATA_TRADISIONAL
+  ALAT_MUSIK
+  TARIAN_DAERAH
+}
+
+model CustomMap {
+  id                String             @id @default(cuid())
+  title             String
+  description       String
+  supportedMode     GameMode
+  authorName        String             @default("Official NusantaraGeo")
+  isOfficial        Boolean            @default(false)
+  maxDistanceKm     Float              @default(2000) // Digunakan pada rumus skor Haversine
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  // Relasi ke Bank Soal sesuai mode
+  locations         LocationQuestion[]
+  anthems           AnthemQuestion[]
+  cultures          CultureQuestion[]
+  rooms             Room[]
+}
+
+// Digunakan untuk Mode 1 (Pinpointing) dan Mode 2 (Tebak Negara & Kota)
+model LocationQuestion {
+  id          String    @id @default(cuid())
+  mapId       String
+  map         CustomMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  lat         Float
+  lng         Float
+  heading     Float     @default(0)   // Arah hadap kamera awal (0 - 360 derajat)
+  pitch       Float     @default(0)   // Sudut dongak kamera (-90 hingga 90 derajat)
+  zoom        Float     @default(1)
+  country     String                  // Contoh: "Indonesia"
+  province    String                  // Contoh: "Maluku Utara"
+  city        String                  // Contoh: "Ternate"
+  acceptedCities String[]             // Variasi ejaan kota yang diterima untuk Mode 2
+  funFact     String?                 // Info edukasi yang muncul setelah ronde selesai
+}
+
+// Digunakan untuk Mode 3 (Tebak Anthem / Lagu Daerah)
+model AnthemQuestion {
+  id              String           @id @default(cuid())
+  mapId           String
+  map             CustomMap        @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  title           String           // Judul lagu (ditampilkan saat pembahasan ronde)
+  audioUrl        String           // Link file .mp3 / .ogg atau YouTube Video ID
+  originType      AnthemOriginType @default(REGIONAL)
+  correctRegion   String           // Jawaban utama (Nama Negara atau Provinsi)
+  acceptedAliases String[]         // Sinonim jawaban yang sah (case-insensitive)
+  funFact         String?
+}
+
+// Digunakan untuk Mode 4 (Tebak Budaya Indonesia)
+model CultureQuestion {
+  id              String          @id @default(cuid())
+  mapId           String
+  map             CustomMap       @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  imageUrl        String          // Link gambar HD objek budaya
+  category        CultureCategory
+  objectName      String          // Contoh: "Rumah Gadang" atau "Sasando"
+  province        String          // Contoh: "Sumatera Barat" atau "Nusa Tenggara Timur"
+  acceptedAliases String[]        // Variasi jawaban yang diterima
+  description     String          // Penjelasan singkat nilai historis/budaya
+}
+
+// Penyimpanan Sesi Multiplayer Room
+model Room {
+  id            String        @id @default(cuid())
+  roomCode      String        @unique // Contoh: "GARUDA45" atau 6 karakter alfanumerik
+  hostSocketId  String
+  mapId         String
+  map           CustomMap     @relation(fields: [mapId], references: [id])
+  gameMode      GameMode      @default(PINPOINTING)
+  cameraControl CameraControl @default(NORMAL)
+  roundTimeSec  Int           @default(60) // 0 = Tanpa batas waktu
+  totalRounds   Int           @default(5)
+  status        String        @default("WAITING") // WAITING, IN_PROGRESS, FINISHED
+  createdAt     DateTime      @default(now())
+}

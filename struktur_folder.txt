@@ -1,0 +1,48 @@
+nusantarageo/
+├── prisma/
+│   ├── schema.prisma              # Skema database PostgreSQL
+│   ├── seed.ts                    # Script eksekusi seeder ke database
+│   └── data/
+│       └── dummy-dataset.json     # Bank data koordinat, lagu, dan budaya
+├── public/
+│   ├── audio/                     # Fallback sampel audio lokal (.mp3)
+│   ├── images/culture/            # Fallback gambar budaya lokal
+│   └── markers/                   # Custom pin icon untuk Leaflet
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx               # Landing page (Create Room, Join Room, Browse Maps)
+│   │   ├── map-builder/
+│   │   │   └── page.tsx           # Halaman pembuat Custom Map oleh pengguna
+│   │   ├── room/
+│   │   │   └── [roomCode]/
+│   │   │       └── page.tsx       # Halaman utama Lobi & Arena Permainan
+│   │   └── api/
+│   │       ├── maps/route.ts      # REST API CRUD Custom Map
+│   │       └── autocomplete/route.ts # Endpoint pencarian cepat negara/kota/provinsi
+│   ├── components/
+│   │   ├── lobby/
+│   │   │   ├── HostSettingsPanel.tsx # Toggle Normal/No Move/NMPZ, Mode, Timer, Ronde
+│   │   │   ├── PlayerList.tsx        # Daftar pemain real-time di waiting room
+│   │   │   └── MapSelectorModal.tsx  # Modal pemilihan Custom Map
+│   │   ├── game-modes/
+│   │   │   ├── StreetViewCanvas.tsx  # Wrapper Google Street View API (mendukung NMPZ)
+│   │   │   ├── LeafletMiniMap.tsx    # Mini-map OpenStreetMap untuk Pinpointing
+│   │   │   ├── CityCountryInput.tsx  # Input autocomplete mode Tebak Negara & Kota
+│   │   │   ├── AnthemPlayer.tsx      # Visualizer & pemutar audio Tebak Anthem
+│   │   │   └── CultureViewer.tsx     # Frame gambar HD interaktif Tebak Budaya
+│   │   └── shared/
+│   │       ├── GameHUD.tsx           # Header bar: Ronde, Timer mundur, Skor saat ini
+│   │       └── RoundSummaryModal.tsx # Peta hasil sebaran pin seluruh pemain & leaderboard
+│   ├── lib/
+│   │   ├── prisma.ts              # Singleton Prisma Client
+│   │   ├── socket-client.ts       # Inisialisasi koneksi Socket.io di sisi client
+│   │   └── scoring.ts             # Rumus Haversine & kalkulasi skor berbasis waktu
+│   ├── store/
+│   │   └── useGameStore.ts        # State management client-side menggunakan Zustand
+│   └── types/
+│       └── game.ts                # Definisi tipe TypeScript untuk Room, Player, dan Soal
+├── server.ts                      # Entry point Custom Server (Next.js + Socket.io)
+├── .env.example                   # Template variabel lingkungan
+├── package.json
+└── tsconfig.json

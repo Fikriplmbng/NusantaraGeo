@@ -1,0 +1,158 @@
+{
+  "maps": [
+    {
+      "id": "map-id-jelajah-nusantara",
+      "title": "Jelajah Kota & Landmark Nusantara",
+      "description": "Kumpulan titik koordinat ikonik dari berbagai kepulauan di Indonesia untuk mode Pinpointing dan Tebak Kota.",
+      "supportedMode": "PINPOINTING",
+      "isOfficial": true,
+      "maxDistanceKm": 2500,
+      "locations": [
+        {
+          "lat": 0.79065,
+          "lng": 127.38424,
+          "heading": 110,
+          "pitch": 5,
+          "zoom": 1,
+          "country": "Indonesia",
+          "province": "Maluku Utara",
+          "city": "Ternate",
+          "acceptedCities": ["ternate", "kota ternate", "maluku utara"],
+          "funFact": "Kawasan pesisir timur Pulau Ternate dengan latar perairan menuju Pulau Maitara dan Tidore serta siluet Gunung Gamalama."
+        },
+        {
+          "lat": -0.30519,
+          "lng": 100.36949,
+          "heading": 240,
+          "pitch": 10,
+          "zoom": 1,
+          "country": "Indonesia",
+          "province": "Sumatera Barat",
+          "city": "Bukittinggi",
+          "acceptedCities": ["bukittinggi", "kota bukittinggi", "sumatera barat", "sumbar"],
+          "funFact": "Jam Gadang di jantung Kota Bukittinggi menggunakan mesin mekanik langka yang hanya diproduksi dua unit di dunia (kembarannya adalah Big Ben di London)."
+        },
+        {
+          "lat": -7.25921,
+          "lng": 112.73809,
+          "heading": 165,
+          "pitch": 0,
+          "zoom": 1,
+          "country": "Indonesia",
+          "province": "Jawa Timur",
+          "city": "Surabaya",
+          "acceptedCities": ["surabaya", "kota surabaya", "jawa timur", "jatim"],
+          "funFact": "Jalan Tunjungan merupakan koridor bersejarah di Surabaya yang menjadi saksi peristiwa perobekan bendera di Hotel Yamato (kini Hotel Majapahit)."
+        },
+        {
+          "lat": -5.14366,
+          "lng": 119.40812,
+          "heading": 270,
+          "pitch": 0,
+          "zoom": 1,
+          "country": "Indonesia",
+          "province": "Sulawesi Selatan",
+          "city": "Makassar",
+          "acceptedCities": ["makassar", "kota makassar", "ujung pandang", "sulawesi selatan"],
+          "funFact": "Anjungan Pantai Losari di Makassar menghadap langsung ke Selat Makassar dan dikenal sebagai salah satu titik matahari terbenam terbaik di Sulawesi."
+        },
+        {
+          "lat": -6.17539,
+          "lng": 106.82715,
+          "heading": 0,
+          "pitch": 15,
+          "zoom": 1,
+          "country": "Indonesia",
+          "province": "DKI Jakarta",
+          "city": "Jakarta Pusat",
+          "acceptedCities": ["jakarta", "jakarta pusat", "dki jakarta"],
+          "funFact": "Monumen Nasional (Monas) memiliki tinggi 132 meter dengan mahkota lidah api yang dilapisi emas murni seberat 50 kilogram."
+        }
+      ]
+    },
+    {
+      "id": "map-id-anthem-nusantara",
+      "title": "Simfoni Lagu Daerah & Anthem Dunia",
+      "description": "Uji kepekaan telingamu menebak asal provinsi lagu daerah Indonesia dan lagu kebangsaan negara dunia.",
+      "supportedMode": "ANTHEM",
+      "isOfficial": true,
+      "maxDistanceKm": 0,
+      "anthems": [
+        {
+          "title": "Ampar-Ampar Pisang",
+          "audioUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Sample_audio_ogg.ogg",
+          "originType": "REGIONAL",
+          "correctRegion": "Kalimantan Selatan",
+          "acceptedAliases": ["kalimantan selatan", "kalsel", "banjarmasin", "banjar"],
+          "funFact": "Diciptakan oleh Hamiedan AC, lagu ini bercerita tentang kebiasaan masyarakat Kalimantan Selatan menyusun pisang untuk dijemur menjadi makanan khas bernama rimpi."
+        },
+        {
+          "title": "Rasa Sayange",
+          "audioUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Sample_audio_ogg.ogg",
+          "originType": "REGIONAL",
+          "correctRegion": "Maluku",
+          "acceptedAliases": ["maluku", "ambon"],
+          "funFact": "Lagu rakyat turun-temurun dari Kepulauan Maluku yang melambangkan kehangatan persaudaraan (Pela Gandong) dan tradisi berbalas pantun."
+        },
+        {
+          "title": "Soleram",
+          "audioUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Sample_audio_ogg.ogg",
+          "originType": "REGIONAL",
+          "correctRegion": "Riau",
+          "acceptedAliases": ["riau", "pekanbaru", "melayu riau"],
+          "funFact": "Lagu pengantar tidur karya Muhammad Arief asal Riau yang berisi pesan moral agar anak-anak menjaga kehormatan dan pergaulan."
+        },
+        {
+          "title": "Kimigayo",
+          "audioUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Kimigayo_instrumental.ogg",
+          "originType": "NATIONAL",
+          "correctRegion": "Jepang",
+          "acceptedAliases": ["jepang", "japan", "nippon"],
+          "funFact": "Kimigayo memiliki lirik lagu kebangsaan tertua di dunia yang berasal dari puisi Waka pada zaman Heian (abad ke-10)."
+        }
+      ]
+    },
+    {
+      "id": "map-id-warisan-budaya",
+      "title": "Ensiklopedia Visual Budaya Nusantara",
+      "description": "Tebak nama rumah adat, alat musik tradisional, pakaian, dan senjata khas dari 38 provinsi di Indonesia.",
+      "supportedMode": "CULTURE",
+      "isOfficial": true,
+      "maxDistanceKm": 0,
+      "cultures": [
+        {
+          "imageUrl": "https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1200&q=80",
+          "category": "RUMAH_ADAT",
+          "objectName": "Rumah Gadang",
+          "province": "Sumatera Barat",
+          "acceptedAliases": ["rumah gadang", "sumatera barat", "sumbar", "minangkabau", "rumah bagonjong"],
+          "description": "Rumah adat suku Minangkabau dengan ciri khas atap melengkung tajam menyerupai tanduk kerbau (gonjong) yang tahan terhadap guncangan gempa bumi."
+        },
+        {
+          "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sasando.jpg/1024px-Sasando.jpg",
+          "category": "ALAT_MUSIK",
+          "objectName": "Sasando",
+          "province": "Nusa Tenggara Timur",
+          "acceptedAliases": ["sasando", "nusa tenggara timur", "ntt", "pulau rote"],
+          "description": "Alat musik berdawai tradisional dari Pulau Rote, NTT, yang menggunakan daun lontar melengkung sebagai tabung resonansi suara."
+        },
+        {
+          "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Rumah_Adat_Sasadu.jpg/1024px-Rumah_Adat_Sasadu.jpg",
+          "category": "RUMAH_ADAT",
+          "objectName": "Sasadu",
+          "province": "Maluku Utara",
+          "acceptedAliases": ["sasadu", "rumah adat sasadu", "maluku utara", "malut", "halmahera barat", "sahu"],
+          "description": "Rumah adat suku Sahu di Halmahera Barat, Maluku Utara, yang dibangun tanpa paku besi dan melambangkan falsafah perahu darat tempat bermusyawarah."
+        },
+        {
+          "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Mandau_Dayak.jpg/1024px-Mandau_Dayak.jpg",
+          "category": "SENJATA_TRADISIONAL",
+          "objectName": "Mandau",
+          "province": "Kalimantan Timur",
+          "acceptedAliases": ["mandau", "kalimantan", "kalimantan timur", "kalimantan tengah", "kalimantan barat", "dayak"],
+          "description": "Senjata tajam khas suku Dayak di Kalimantan yang bilahnya dihiasi ukiran artistik dan sarungnya kerap dilengkapi pisau kecil bernama Langgei Puai."
+        }
+      ]
+    }
+  ]
+}
